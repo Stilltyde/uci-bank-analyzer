@@ -7,10 +7,16 @@ authors = [
     { name = "Stilltyde", email = "stilltyde@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "torch>=2.15.0",
+    "ucimlrepo>=0.0.7",
+]
 
 [project.scripts]
-uci-bank-analyzer = "uci_bank_analyzer:main"
+uci-bank-analyzer = "uci_bank_analyzer.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
