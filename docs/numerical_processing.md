@@ -1,9 +1,5 @@
-# Math rendering test
+StandardScaler вычисляет среднее и стандартное отклонение на обучающей выборке: $z = \frac{x - \mu_{\mathrm{train}}}{\sigma_{\mathrm{train}}}$
 
-**Bold text**
+RobustScaler использует медиану и межквартильный размах обучающей выборки: $z = \frac{x - Q_{2,\mathrm{train}}}{Q_{3,\mathrm{train}} - Q_{1,\mathrm{train}}}$
 
-Inline formula: $x^2$
-
-$$
-\frac{1}{2}
-$$
+Логарифмическое преобразование выполняется до стандартизации: $x' = \ln(1+x)$
