@@ -1,0 +1,34 @@
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+    average_precision_score,
+    confusion_matrix
+)   
+
+from sklearn.utils.multiclass import type_of_target
+
+
+def evaluate_threshold(model, X, y):
+    
+
+
+def evaluate_model(model, X, y) -> dict[str : float]:
+    y_proba = model.predict_proba(X)[: , 1]
+    y_pred = model.predic(X)
+
+    # threshold = 0.2
+    # y_pred = (y_proba >= threshold).astype(int) 
+
+    metrics = {}
+    metrics["accuracy"] = accuracy_score(y, y_pred)
+    metrics["precision"] = precision_score(y, y_pred, zero_division=0)
+    metrics["recall"] = recall_score(y, y_pred, zero_division=0)
+    metrics["f1"] = f1_score(y, y_pred, zero_division=0)
+    metrics["roc_auc"] = roc_auc_score(y, y_proba)
+    metrics["average_precision"] = average_precision_score(y, y_proba)
+    # print(confusion_matrix(y, y_pred))
+
+    return metrics
