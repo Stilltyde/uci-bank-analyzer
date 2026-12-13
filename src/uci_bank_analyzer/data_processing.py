@@ -39,7 +39,7 @@ def encode_previous_contact(X_numerical : pd.DataFrame, feature="pdays", value=-
 
     mask = X_numerical[feature] != value
     X_numerical[new_name] = mask.astype(int)
-    X_numerical[feature] = X_numerical[feature].replace(value, 0)
+    X_numerical[feature] = X_numerical[feature].replace(value, 0).astype(int)
 
     return X_numerical
 
@@ -87,7 +87,7 @@ def binary_encode(feature : str | list[str], X_cat_train, X_cat_val, X_cat_test)
         df[feature] = df[feature].replace({
             "yes":1, 
             "no":0
-        })
+        }).astype(int)
 
 
 def ordinal_encode(feature : str, mapping, new_name, X_cat_train, X_cat_val, X_cat_test):
@@ -95,7 +95,7 @@ def ordinal_encode(feature : str, mapping, new_name, X_cat_train, X_cat_val, X_c
         mask = df[feature] != "unknown"
         df[new_name] = mask.astype(int)
 
-        df[feature] = df[feature].replace(mapping)
+        df[feature] = df[feature].replace(mapping).astype(int)
 
 
 
@@ -198,8 +198,8 @@ def merge_features(X_cat_train, X_cat_val, X_cat_test, X_num_train, X_num_val, X
 
 
 
-def data_pipeline():
-    X_categorical, X_numerical, y = import_data_and_split()
+def data_pipeline(path : str):
+    X_categorical, X_numerical, y = import_data_and_split(path)
     
     X_numerical = encode_previous_contact(X_numerical)
 
@@ -211,4 +211,5 @@ def data_pipeline():
     X_cat_train, X_cat_val, X_cat_test = process_categorical_features(X_cat_train, X_cat_val, X_cat_test)
 
     X_train, X_val, X_test = merge_features(X_cat_train, X_cat_val, X_cat_test, X_num_train, X_num_val, X_num_test)
-    
+
+    return X_train, X_val, X_test, y_train, y_val, y_test

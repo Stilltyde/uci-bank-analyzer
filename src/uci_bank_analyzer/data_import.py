@@ -1,4 +1,5 @@
 from pandas.api.types import is_numeric_dtype
+import pandas as pd
 
 def import_data_and_split(data_directory="data/bank.csv"):
     data = pd.read_csv(data_directory, sep=";")
