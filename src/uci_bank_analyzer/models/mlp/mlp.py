@@ -8,6 +8,17 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from copy import deepcopy
 
+
+import random
+import numpy as np
+import torch
+
+
+def set_seed(seed: int = 42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
 class MLP(nn.Module):
     def __init__(self, input_dim : int):
         super().__init__()
@@ -126,11 +137,36 @@ def train_one_epoch(
     return total_loss / len(train_loader.dataset)
 
 
+def create_loss_fn(
+    y_train,
+    balanced: bool = False,
+    device: str = "cpu"
+) -> nn.BCEWithLogitsLoss:
+
+    if not balanced:
+        return nn.BCEWithLogitsLoss()
+
+    n_positive = (y_train == 1).sum()
+    n_negative = (y_train == 0).sum()
+
+    if n_positive == 0 or n_negative == 0:
+        raise ValueError("Both classes must be present in y_train")
+
+    pos_weight = torch.tensor(
+        [n_negative / n_positive],
+        dtype=torch.float32,
+        device=device
+    )
+
+    return nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+
+
 
 def train_model( X_train, y_train,
                 X_val, y_val,
                 input_dim: int, epochs: int = 50,
-                batch_size: int = 64, lr: float = 0.001, patience: int = 5 ) -> tuple[MLP, dict]:
+                batch_size: int = 64, lr: float = 0.001, 
+                patience: int = 5, balanced: bool = False ) -> tuple[MLP, dict]:
 
     train_loader = create_dataloader(
         X_train, y_train, batch_size, True
@@ -141,7 +177,7 @@ def train_model( X_train, y_train,
     
     model = MLP(input_dim)
 
-    loss_fn = nn.BCEWithLogitsLoss()
+    loss_fn = create_loss_fn(y_train,balanced)
     optimizer = Adam(model.parameters(), lr=lr)
 
     early_stopping = EarlyStopping(patience)
@@ -152,11 +188,9 @@ def train_model( X_train, y_train,
     }
 
     for epoch in range(1, epochs + 1):
-
         train_loss = train_one_epoch(
             model, train_loader, loss_fn, optimizer
         )
-
         val_loss = validate_model(
             model, val_loader, loss_fn
         )

@@ -1,10 +1,11 @@
 from uci_bank_analyzer.data_processing import data_pipeline
 from uci_bank_analyzer.validation import validate_splits
 from uci_bank_analyzer.models.dummy import train_dummy_classifier
-from uci_bank_analyzer.evaluation import evaluate_model, evaluate_threshold
+from uci_bank_analyzer.evaluation import evaluate_model, evaluate_threshold, evaluate_predictions
 from uci_bank_analyzer.models.linear_regression import train_logistic_regression
 from uci_bank_analyzer.visualization import plot_model_curves,plot_learning_curves
-from uci_bank_analyzer.models.mlp import train_model
+from uci_bank_analyzer.models.mlp.mlp import train_model
+from uci_bank_analyzer.models.mlp.inference import predict_mlp
 
 
 def main():
@@ -47,10 +48,6 @@ def main():
             print(f"{key}: {value}")
     print('\n')
 
-
-    # plot_model_curves(models, X_val, y_val)
-
-
     model, history = train_model(
         X_train,
         y_train,
@@ -60,21 +57,17 @@ def main():
         epochs=50,
         batch_size=64,
         lr=0.001,
-        patience=5
+        patience=5, balanced=True
     )
 
-    plot_learning_curves(history)   
+    y_proba = predict_mlp(model, X_val)
+
+    metrics = evaluate_predictions(y_val, y_proba)
+
+    for name, value in metrics.items():
+        print(f"{name}: {value:.4f}")
 
 
-    # results = evaluate_threshold(logistic_model, X_val, y_val)
-
-    # best_result = results.loc[results["f1"].idxmax()]
-    # best_threshold = best_result["threshold"]
-
-    # print(best_result)
-    # print(best_threshold)
-    # этим кодом находим оптимальны threshold, ключевой оценкой для выбора оставляем f1 метрику
-    #  
 
 
 
