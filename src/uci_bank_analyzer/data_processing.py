@@ -66,22 +66,6 @@ def log1p_transform(feature : str, X_num_train, X_num_val, X_num_test):
 
 
 
-
-def cyclical_encode(feature, feature_values, X_train, X_val, X_test):
-    mapping = {
-        feature: i for i, feature in enumerate(feature_values) 
-    }
-
-    for df in (X_train, X_val, X_test):
-        feature_num = df[feature].map(mapping)
-
-        df[f"{feature}_sin"] = np.sin(2 * np.pi * feature_num / len(feature_values))
-        df[f"{feature}_cos"] = np.cos(2 * np.pi * feature_num / len(feature_values))
-
-        df.drop(columns=feature, inplace=True)
-
-
-
 def binary_encode(feature : str | list[str], X_cat_train, X_cat_val, X_cat_test):
     for df in (X_cat_train, X_cat_val, X_cat_test):
         df[feature] = df[feature].replace({
@@ -125,13 +109,17 @@ def cyclical_encode(feature, feature_values, X_train, X_val, X_test):
         feature: i for i, feature in enumerate(feature_values) 
     }
 
+    results = []
+
     for df in (X_train, X_val, X_test):
         feature_num = df[feature].map(mapping)
 
         df[f"{feature}_sin"] = np.sin(2 * np.pi * feature_num / len(feature_values))
         df[f"{feature}_cos"] = np.cos(2 * np.pi * feature_num / len(feature_values))
 
-        df.drop(columns=feature, inplace=True)
+        results.append(df.drop(columns=feature))
+
+    return results
     
 
 
@@ -175,7 +163,7 @@ def process_categorical_features(X_cat_train : pd.DataFrame, X_cat_val : pd.Data
         "sep", "oct", "nov", "dec"
     ]   
 
-    cyclical_encode("month",months, X_cat_train, X_cat_val, X_cat_test)
+    X_cat_train, X_cat_val, X_cat_test = cyclical_encode("month",months, X_cat_train, X_cat_val, X_cat_test)
 
     return X_cat_train, X_cat_val, X_cat_test
 
