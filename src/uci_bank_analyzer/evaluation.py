@@ -80,7 +80,7 @@ def evaluate_threshold(model, X, y):
             "precision": precision_score(y, y_pred, zero_division=0),
             "recall":recall_score(y, y_pred, zero_division=0),
             "f1":f1_score(y, y_pred, zero_division=0),
-            "f1_beta":fbeta_score(y, y_pred, beta=2, zero_division=0)
+            "f_beta":fbeta_score(y, y_pred, beta=2, zero_division=0)
         }
 
         results.append(metrics)
@@ -134,7 +134,7 @@ def publish_metrics(metrics: dict):
         "f1",
         "roc_auc",
         "average_precision",
-        "f1_beta"
+        "f_beta"
     ]
 
     lines = [
