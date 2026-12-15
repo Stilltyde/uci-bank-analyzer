@@ -1,16 +1,17 @@
 from uci_bank_analyzer.data_processing import data_pipeline
 from uci_bank_analyzer.validation import validate_splits
 from uci_bank_analyzer.evaluation import evaluate_model, evaluate_predictions, save_predictions
-from uci_bank_analyzer.evaluation import get_probabilities
+from uci_bank_analyzer.evaluation import get_probabilities, find_recall_threshold
 from uci_bank_analyzer.visualization import plot_model_curves,plot_learning_curves
 
 from uci_bank_analyzer.models.training import train_models
 import numpy as np
 
 
+
 def main():
     X_train, X_val, X_test, \
-    y_train, y_val, y_test = data_pipeline("data/bank.csv")
+    y_train, y_val, y_test = data_pipeline()
 
     validate_splits(X_train, X_val, X_test, y_train, y_val, y_test)
 

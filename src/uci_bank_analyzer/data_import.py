@@ -20,7 +20,7 @@ def split_cat_num(X : pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 
-def import_data_and_split(data_directory="data/bank.csv") -> tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
+def import_data_and_split(data_directory="data/bank-full.csv") -> tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
     X, y = import_data(data_directory)
 
     return *split_cat_num(X), y

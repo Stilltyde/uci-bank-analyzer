@@ -185,8 +185,11 @@ def merge_features(X_cat_train, X_cat_val, X_cat_test, X_num_train, X_num_val, X
 
 
 
-def data_pipeline(path : str):
-    X_categorical, X_numerical, y = import_data_and_split(path)
+def data_pipeline(path=None ):
+    if path:
+        X_categorical, X_numerical, y = import_data_and_split(path)
+    else:
+        X_categorical, X_numerical, y = import_data_and_split()
     
     X_numerical = encode_previous_contact(X_numerical)
 

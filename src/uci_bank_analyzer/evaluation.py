@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import os
+from sklearn.metrics import fbeta_score
 
 from sklearn.metrics import (
     accuracy_score,
@@ -9,10 +10,9 @@ from sklearn.metrics import (
     f1_score,
     roc_auc_score,
     average_precision_score,
-    confusion_matrix
 )   
 
-from sklearn.utils.multiclass import type_of_target
+from sklearn.metrics import precision_recall_curve
 from pathlib import Path
 
 
@@ -32,7 +32,7 @@ def save_predictions(model_name, y, y_proba, split="validation"):
     )
 
 def evaluate_predictions(y, y_proba,
-    threshold: float = 0.5) -> dict[str, float]:
+    threshold: float = 0.1066) -> dict[str, float]:
 
     y = np.asarray(y)
     y_proba = np.asarray(y_proba)
@@ -46,6 +46,7 @@ def evaluate_predictions(y, y_proba,
     metrics["f1"] = f1_score(y, y_pred, zero_division=0)
     metrics["roc_auc"] = roc_auc_score(y, y_proba)
     metrics["average_precision"] = average_precision_score(y, y_proba)
+    metrics["f_beta"] = fbeta_score(y, y_pred, beta=2, zero_division=0)
 
     return metrics
 
@@ -78,7 +79,8 @@ def evaluate_threshold(model, X, y):
             "accuracy": accuracy_score(y, y_pred),
             "precision": precision_score(y, y_pred, zero_division=0),
             "recall":recall_score(y, y_pred, zero_division=0),
-            "f1":f1_score(y, y_pred, zero_division=0)
+            "f1":f1_score(y, y_pred, zero_division=0),
+            "f1_beta":fbeta_score(y, y_pred, beta=2, zero_division=0)
         }
 
         results.append(metrics)
@@ -89,6 +91,33 @@ def evaluate_model(model, X, y, threshold : float = 0.5) -> dict[str : float]:
     y_proba = model.predict_proba(X)[: , 1]
     return evaluate_predictions(y, y_proba, threshold)
 
+
+def find_recall_threshold(
+    y,
+    y_proba,
+    min_precision: float = 0.25
+):
+    precision, recall, thresholds = precision_recall_curve(
+        y, y_proba
+    )
+
+    results = pd.DataFrame({
+        "threshold": thresholds,
+        "precision": precision[:-1],
+        "recall": recall[:-1]
+    })
+
+    candidates = results[
+        results["precision"] >= min_precision
+    ]
+
+    if candidates.empty:
+        raise ValueError("No suitable threshold found")
+
+    return candidates.sort_values(
+        ["recall", "precision"],
+        ascending=False
+    ).iloc[0]
 
 
 
@@ -104,7 +133,8 @@ def publish_metrics(metrics: dict):
         "recall",
         "f1",
         "roc_auc",
-        "average_precision"
+        "average_precision",
+        "f1_beta"
     ]
 
     lines = [

@@ -26,9 +26,13 @@ class MLP(nn.Module):
         self.network = nn.Sequential(
             nn.Linear(input_dim, 64),
             nn.ReLU(),
-            nn.Linear(64,32),
+            nn.Linear(64,256),
             nn.ReLU(),
-            nn.Linear(32, 1),
+            nn.Linear(256, 512),
+            nn.ReLU(),
+            nn.Linear(512,64),
+            nn.ReLU(),
+            nn.Linear(64, 1),
         )
 
     def forward(self, x):
@@ -43,10 +47,7 @@ class MLP(nn.Module):
 
         logits = model(X_tensor)
 
-        distribution = torch.sigmoid(logits)
-        distrib = distribution.squeeze(1)
-
-        return distrib.cpu().numpy()
+        return torch.sigmoid(logits).squeeze(1).cpu().numpy()
 
 
     
