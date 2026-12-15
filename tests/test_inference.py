@@ -6,7 +6,8 @@ MODELS = [
     "dummy",
     "logistic_regression",
     "balanced_logistic_regression",
-    "mlp"
+    "mlp",
+    # catboost
 ]
 
 

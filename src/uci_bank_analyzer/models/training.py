@@ -20,5 +20,17 @@ def train_models(X_train, y_train, X_val, y_val):
             "mlp":train_mlp(
                 X_train, y_train, X_val, y_val, input_dim=X_train.shape[1], epochs=20
             )[0]
+
+            # "catboost no preprocessing":(
+            # X_train, y_train, X_val, y_val
+            # )
+
+
+            # "catboost with preprocessing":(
+            # X_train, y_train, X_val, y_val
+            # )
+
+
+            # catboost must implement predict_proba(X)
         }
     return models

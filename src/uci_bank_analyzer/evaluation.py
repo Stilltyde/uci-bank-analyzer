@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import os
 
 from sklearn.metrics import (
     accuracy_score,
@@ -87,3 +88,39 @@ def evaluate_threshold(model, X, y):
 def evaluate_model(model, X, y, threshold : float = 0.5) -> dict[str : float]:
     y_proba = model.predict_proba(X)[: , 1]
     return evaluate_predictions(y, y_proba, threshold)
+
+
+
+
+def publish_metrics(metrics: dict):
+    summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+
+    if summary_path is None:
+        return
+
+    columns = [
+        "accuracy",
+        "precision",
+        "recall",
+        "f1",
+        "roc_auc",
+        "average_precision"
+    ]
+
+    lines = [
+        "## Model Validation Report",
+        "",
+        "| Model | " + " | ".join(columns) + " |",
+        "|---|" + "---:|" * len(columns)
+    ]
+
+    for name, scores in metrics.items():
+        values = " | ".join(
+            f"{scores[column]:.4f}"
+            for column in columns
+        )
+
+        lines.append(f"| {name} | {values} |")
+
+    with Path(summary_path).open("a", encoding="utf-8") as file:
+        file.write("\n".join(lines) + "\n")
