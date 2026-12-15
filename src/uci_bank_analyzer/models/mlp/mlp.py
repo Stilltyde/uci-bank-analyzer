@@ -35,6 +35,23 @@ class MLP(nn.Module):
         return self.network(x)
 
 
+    @torch.no_grad()
+    def predict_proba(model : nn.Module, X: pd.DataFrame):
+        model.eval()
+
+        X_tensor = torch.tensor(X.to_numpy(dtype="float32"))
+
+        logits = model(X_tensor)
+
+        distribution = torch.sigmoid(logits)
+        distrib = distribution.squeeze(1)
+
+        return distrib.cpu().numpy()
+
+
+    
+
+
 
 class EarlyStopping:
     def __init__(self, patience: int = 5):
@@ -68,7 +85,6 @@ class EarlyStopping:
             raise RuntimeError("No best weights recorded")
 
         model.load_state_dict(self.best_weights)
-
 
 
 def create_dataloader(X : pd.DataFrame, y : pd.Series, 
@@ -162,11 +178,11 @@ def create_loss_fn(
 
 
 
-def train_model( X_train, y_train,
+def train_mlp( X_train, y_train,
                 X_val, y_val,
                 input_dim: int, epochs: int = 50,
                 batch_size: int = 64, lr: float = 0.001, 
-                patience: int = 5, balanced: bool = False ) -> tuple[MLP, dict]:
+                patience: int = 5) -> tuple[MLP, dict]:
 
     train_loader = create_dataloader(
         X_train, y_train, batch_size, True
@@ -177,7 +193,7 @@ def train_model( X_train, y_train,
     
     model = MLP(input_dim)
 
-    loss_fn = create_loss_fn(y_train,balanced)
+    loss_fn = create_loss_fn(y_train)
     optimizer = Adam(model.parameters(), lr=lr)
 
     early_stopping = EarlyStopping(patience)
@@ -191,6 +207,7 @@ def train_model( X_train, y_train,
         train_loss = train_one_epoch(
             model, train_loader, loss_fn, optimizer
         )
+
         val_loss = validate_model(
             model, val_loader, loss_fn
         )
@@ -215,3 +232,7 @@ def train_model( X_train, y_train,
     print(f"Best val loss: {early_stopping.best_loss:.4f}")
 
     return model, history
+
+
+
+

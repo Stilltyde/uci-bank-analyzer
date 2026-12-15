@@ -110,7 +110,6 @@ def one_hot_encode(features : str | list[str], X_train, X_val, X_test):
 
     encoder.set_output(transform="pandas")
 
-
     encoder.fit(X_train[features])
     results = []
     for df in (X_train, X_val, X_test):

@@ -12,10 +12,29 @@ from sklearn.metrics import (
 )   
 
 from sklearn.utils.multiclass import type_of_target
+from pathlib import Path
 
+
+def save_predictions(model_name, y, y_proba, split="validation"):
+    directory = Path("artifacts") / model_name
+    directory.mkdir(parents=True, exist_ok=True)
+
+    predictions = pd.DataFrame({
+        "sample_id": y.index,
+        "y_true": np.asarray(y),
+        "y_proba": np.asarray(y_proba).reshape(-1)
+    })
+
+    predictions.to_csv(
+        directory / f"{split}_predictions.csv",
+        index=False
+    )
 
 def evaluate_predictions(y, y_proba,
     threshold: float = 0.5) -> dict[str, float]:
+
+    y = np.asarray(y)
+    y_proba = np.asarray(y_proba)
 
     y_pred = (y_proba >= threshold).astype(int)
 
@@ -29,6 +48,19 @@ def evaluate_predictions(y, y_proba,
 
     return metrics
 
+
+def get_probabilities(model, X) -> np.ndarray:
+    y_proba = np.asarray(model.predict_proba(X))
+
+    if y_proba.ndim == 2 and y_proba.shape[1] == 2:
+        return y_proba[:, 1]
+
+    if y_proba.ndim == 1:
+        return y_proba
+
+    raise ValueError(
+        f"Unexpected probability shape: {y_proba.shape}"
+    )
 
 
 def evaluate_threshold(model, X, y):

@@ -10,7 +10,10 @@ requires-python = ">=3.13"
 dependencies = [
     "matplotlib>=3.11.2",
     "pandas>=3.1.2",
+    "plotly>=7.2.0",
+    "pytest>=9.2.0",
     "scikit-learn>=1.10.0",
+    "streamlit>=1.68.0",
     "torch>=2.15.0",
     "ucimlrepo>=0.0.7",
 ]
@@ -21,3 +24,8 @@ uci-bank-analyzer = "uci_bank_analyzer.main:main"
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
