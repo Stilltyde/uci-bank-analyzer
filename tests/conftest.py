@@ -1,13 +1,16 @@
-import pytest   
-from uci_bank_analyzer.data_import import import_data_and_split
+import pytest
 import numpy as np
 import torch
 
+from uci_bank_analyzer.data_import import import_data_and_split
 from uci_bank_analyzer.data_processing import data_pipeline
-from uci_bank_analyzer.models.dummy import train_dummy_classifier
-from uci_bank_analyzer.models.linear_regression import train_logistic_regression
-from uci_bank_analyzer.models.mlp.mlp import train_model
-from uci_bank_analyzer.models.mlp import predict_mlp
+from uci_bank_analyzer.models.training import train_models
+from uci_bank_analyzer.evaluation import get_probabilities
+
+
+@pytest.fixture(scope="session")
+def dataset():
+    return import_data_and_split()
 
 
 @pytest.fixture(scope="session")
@@ -19,43 +22,11 @@ def validation_predictions():
         "data/bank.csv"
     )
 
-    models = {
-        "dummy": train_dummy_classifier(X_train, y_train),
+    models = train_models(X_train, y_train, X_val, y_val)
 
-        "logistic_regression": train_logistic_regression(
-            X_train, y_train, None
-        ),
-
-        "balanced_logistic_regression": train_logistic_regression(
-            X_train, y_train, "balanced"
-        )
+    predictions = {
+        name: get_probabilities(model, X_val)
+        for name, model in models.items()
     }
 
-    predictions = {}
-
-    for name, model in models.items():
-        predictions[name] = model.predict_proba(X_val)[:, 1]
-
-    mlp, _ = train_model(
-        X_train,
-        y_train,
-        X_val,
-        y_val,
-        input_dim=X_train.shape[1],
-        epochs=50,
-        batch_size=64,
-        lr=0.001,
-        patience=5,
-        balanced=True
-    )
-
-    predictions["balanced_mlp"] = np.asarray(
-        predict_mlp(mlp, X_val)
-    ).reshape(-1)
-
     return y_val, predictions
-
-@pytest.fixture(scope="session")
-def dataset():
-    return import_data_and_split()
-

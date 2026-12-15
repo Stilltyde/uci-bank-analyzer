@@ -1,5 +1,4 @@
 from pandas.api.types import is_numeric_dtype
-from uci_bank_analyzer.data_processing import one_hot_encode
 import pandas as pd
 
 
