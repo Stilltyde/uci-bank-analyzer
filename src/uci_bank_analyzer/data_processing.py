@@ -5,6 +5,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, RobustScaler, OneHotEncoder
 
 from uci_bank_analyzer.data_import import import_data
+from uci_bank_analyzer.data_types import Dataset, Features, Split
 
 SCALERS = {
     "robust":RobustScaler,
@@ -165,8 +166,13 @@ def process_features(X_train: pd.DataFrame, X_val: pd.DataFrame, X_test: pd.Data
     )
 
 
-def data_pipeline(path: str = "data/bank-full.csv"):
+def data_pipeline(path: str = "data/bank-full.csv") -> Dataset:
     X, y = import_data(path)
-    train, val, test = train_test_division(prepare_features(X), y)
-    processed = process_features(train[0], val[0], test[0])
-    return *processed, train[1], val[1], test[1]
+    splits = train_test_division(prepare_features(X), y)
+    processed = process_features(*(native for native, _ in splits))
+
+    train, val, test = (
+        Split(X=Features(native=native, processed=frame), y=target)
+        for (native, target), frame in zip(splits, processed, strict=True)
+    )
+    return Dataset(train=train, val=val, test=test)

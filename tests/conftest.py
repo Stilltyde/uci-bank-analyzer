@@ -18,15 +18,10 @@ def validation_predictions():
     np.random.seed(42)
     torch.manual_seed(42)
 
-    X_train, X_val, _, y_train, y_val, _ = data_pipeline(
-        "data/bank.csv"
-    )
-
-    models = train_models(X_train, y_train, X_val, y_val)
-
+    data = data_pipeline("data/bank.csv")
+    models = train_models(data.train, data.val)
     predictions = {
-        name: get_probabilities(model, X_val)
+        name: get_probabilities(model, data.val.X.processed)
         for name, model in models.items()
     }
-
-    return y_val, predictions
+    return data.val.y, predictions
