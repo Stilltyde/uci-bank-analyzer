@@ -12,15 +12,29 @@ The main goal is to increase the conversion rate per call while reaching as many
 
 The project uses the [UCI Bank Marketing Dataset](https://archive.ics.uci.edu/dataset/222/bank+marketing).
 
-The preprocessing pipeline includes:
+`data_pipeline()` splits the rows into stratified training (70%), validation
+(15%) and test (15%) sets. Each split stores one binary target `y` and two
+feature frames with matching row indices.
 
-- Numerical feature scaling using StandardScaler and RobustScaler.
-- Logarithmic transformation of skewed features.
-- One-hot encoding of categorical variables.
-- Feature engineering based on previous customer contacts.
-- Separate training, validation and test sets.
+- `X.native` keeps the original categories and numeric scales. The pipeline
+  removes `duration` because call length is unknown before the call. It also
+  sets `had_previous_contact` from `pdays` and replaces the sentinel -1 with 0.
+- `X.processed` contains the numeric inputs used by the current models.
+  Scalers and the one-hot encoder are fitted on training rows only.
 
-to prevent data leakage column "duration" is excluded from dataset as it is 
+```python
+from uci_bank_analyzer.data_processing import data_pipeline
+from uci_bank_analyzer.models.training import train_models
+from uci_bank_analyzer.validation import validate_splits
+
+data = data_pipeline()
+validate_splits(data)
+models = train_models(data.train, data.val)
+scores = models["logistic_regression"].predict_proba(data.val.X)
+```
+
+Each trained model selects its own feature frame and returns one probability
+per row for the positive class.
 
 ## Models
 

@@ -1,36 +1,41 @@
+from dataclasses import dataclass
+from typing import Literal, Protocol
+
+import numpy as np
+import pandas as pd
+
+from uci_bank_analyzer.data_types import Features, Split
+from uci_bank_analyzer.evaluation import get_probabilities
 from uci_bank_analyzer.models.dummy import train_dummy_classifier
 from uci_bank_analyzer.models.logistic_regression import train_logistic_regression
 from uci_bank_analyzer.models.mlp import train_mlp
 
 
-def train_models(X_train, y_train, X_val, y_val):
-    models = {
-            "dummy":train_dummy_classifier(
-                X_train, y_train
-            ),
-    
-            "logistic_regression":train_logistic_regression(
-                X_train, y_train, None
-            ),
-    
-            "balanced_logistic_regression": train_logistic_regression(
-                X_train, y_train, "balanced"
-            ),
-    
-            "mlp":train_mlp(
-                X_train, y_train, X_val, y_val, input_dim=X_train.shape[1], epochs=20
-            )[0]
-
-            # "catboost no preprocessing":(
-            # X_train, y_train, X_val, y_val
-            # )
+class Classifier(Protocol):
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray: ...
 
 
-            # "catboost with preprocessing":(
-            # X_train, y_train, X_val, y_val
-            # )
+@dataclass(frozen=True)
+class TrainedModel:
+    model: Classifier
+    feature_type: Literal["native", "processed"]
+
+    def predict_proba(self, X: Features) -> np.ndarray:
+        return get_probabilities(self.model, getattr(X, self.feature_type))
 
 
-            # catboost must implement predict_proba(X)
-        }
-    return models
+def train_models(train: Split, val: Split) -> dict[str, TrainedModel]:
+    X_train = train.X.processed
+    dummy = train_dummy_classifier(X_train, train.y)
+    logistic = train_logistic_regression(X_train, train.y)
+    balanced = train_logistic_regression(X_train, train.y, class_weight="balanced")
+    mlp, _ = train_mlp(
+        X_train, train.y, val.X.processed, val.y,
+        input_dim=X_train.shape[1], epochs=20,
+    )
+    return {
+        "dummy": TrainedModel(dummy, "processed"),
+        "logistic_regression": TrainedModel(logistic, "processed"),
+        "balanced_logistic_regression": TrainedModel(balanced, "processed"),
+        "mlp": TrainedModel(mlp, "processed"),
+    }

@@ -66,7 +66,7 @@ def get_probabilities(model, X) -> np.ndarray:
 
 
 def evaluate_threshold(model, X, y):
-    y_proba = model.predict_proba(X)[:, 1]
+    y_proba = get_probabilities(model, X)
     thresholds = np.linspace(0.05, 0.95, 19)
 
     results = []
@@ -87,8 +87,8 @@ def evaluate_threshold(model, X, y):
     return pd.DataFrame(results)
 
 
-def evaluate_model(model, X, y, threshold : float = 0.5) -> dict[str : float]:
-    y_proba = model.predict_proba(X)[: , 1]
+def evaluate_model(model, X, y, threshold: float = 0.5) -> dict[str, float]:
+    y_proba = get_probabilities(model, X)
     return evaluate_predictions(y, y_proba, threshold)
 
 
