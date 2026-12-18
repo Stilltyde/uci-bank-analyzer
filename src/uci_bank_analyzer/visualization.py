@@ -1,28 +1,22 @@
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
+from sklearn.metrics import PrecisionRecallDisplay, RocCurveDisplay
 
-from sklearn.metrics import RocCurveDisplay, PrecisionRecallDisplay
+from uci_bank_analyzer.data_types import Split
+from uci_bank_analyzer.models.training import TrainedModel
 
 
-
-def plot_model_curves(models : dict, X, y):
-    fig, axes = plt.subplots(1, 2, figsize=(12,5))
+def plot_model_curves(models: dict[str, TrainedModel], split: Split) -> None:
+    fig, (roc, pr) = plt.subplots(1, 2, figsize=(12, 5))
 
     for name, model in models.items():
-        RocCurveDisplay.from_estimator(
-            model, X, y, ax=axes[0], name=name
-        )
+        scores = model.predict_proba(split.X)
+        RocCurveDisplay.from_predictions(split.y, scores, ax=roc, name=name)
+        PrecisionRecallDisplay.from_predictions(split.y, scores, ax=pr, name=name)
 
-        PrecisionRecallDisplay.from_estimator(
-            model, X, y, ax=axes[0], name=name
-        )
-
-    axes[0].plot([0,1],[1,0], "--")
-    axes[1].axhline(y.mean(), linestyle="--")
-
+    roc.plot([0, 1], [0, 1], "--")
+    pr.axhline(split.y.mean(), linestyle="--")
     fig.tight_layout()
     plt.show()
-
-
 
 
 def plot_learning_curves(history: dict) -> None:
