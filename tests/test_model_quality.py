@@ -6,7 +6,9 @@ from uci_bank_analyzer.evaluation import evaluate_predictions
 MODELS = [
     "logistic_regression",
     "balanced_logistic_regression",
-    "mlp"
+    "mlp",
+    "catboost_processed",
+    "catboost_native",
 ]
 
 

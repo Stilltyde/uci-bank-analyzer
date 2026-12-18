@@ -12,6 +12,8 @@ MODELS = [
     "logistic_regression",
     "balanced_logistic_regression",
     "mlp",
+    "catboost_processed",
+    "catboost_native",
 ]
 
 
