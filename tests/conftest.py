@@ -2,15 +2,15 @@ import pytest
 import numpy as np
 import torch
 
-from uci_bank_analyzer.data_import import import_data_and_split
+from uci_bank_analyzer.data_import import import_data
 from uci_bank_analyzer.data_processing import data_pipeline
 from uci_bank_analyzer.models.training import train_models
 from uci_bank_analyzer.evaluation import get_probabilities
 
 
 @pytest.fixture(scope="session")
-def dataset():
-    return import_data_and_split()
+def raw_data():
+    return import_data()
 
 
 @pytest.fixture(scope="session")

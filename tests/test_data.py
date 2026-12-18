@@ -1,38 +1,34 @@
-def test_binary_target(dataset):
-    X_cat, X_num, y = dataset
+import pandas as pd
+
+from uci_bank_analyzer.data_processing import prepare_features
+
+
+def test_binary_target(raw_data):
+    _, y = raw_data
     assert set(y.unique()) == {0, 1}
 
 
-def test_binary_target(dataset):
-    _, _, y = dataset
-    assert set(y.unique()) == {0, 1}
+def test_index_alignment(raw_data):
+    X, y = raw_data
+    assert X.index.equals(y.index)
 
 
-def test_data_length(dataset):
-    X_cat, X_num, y = dataset
-    assert len(X_cat) == len(X_num) == len(y)
-
-
-def test_index_alignment(dataset):
-    X_cat, X_num, y = dataset
-    assert X_cat.index.equals(X_num.index)
-    assert X_num.index.equals(y.index)
-
-
-def test_target_no_missing(dataset):
-    _, _, y = dataset
-
+def test_target_no_missing(raw_data):
+    _, y = raw_data
     assert not y.isna().any()
 
 
-def test_feature_separation(dataset):
-    X_cat, X_num, _ = dataset
+def test_no_target_leakage(raw_data):
+    X, _ = raw_data
+    assert "y" not in X
 
-    assert set(X_cat.columns).isdisjoint(X_num.columns)
 
+def test_prepare_features_preserves_input():
+    raw = pd.DataFrame({"duration": [20, 45, 70], "pdays": [-1, 0, 23]})
+    original = raw.copy()
+    X = prepare_features(raw)
 
-def test_no_target_leakage(dataset):
-    X_cat, X_num, _ = dataset
-
-    assert "y" not in X_cat.columns
-    assert "y" not in X_num.columns
+    assert "duration" not in X
+    assert X["pdays"].tolist() == [0, 0, 23]
+    assert X["had_previous_contact"].tolist() == [0, 1, 1]
+    pd.testing.assert_frame_equal(raw, original)
